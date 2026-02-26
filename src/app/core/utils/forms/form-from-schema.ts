@@ -43,8 +43,8 @@ function buildControl(field: FormFieldSchema, value?: any): AbstractControl {
     case 'checkbox-group': {
       const options = normalizeOptions(field.options ?? []);
       const selected: any[] = value ?? field.defaultValue ?? [];
-      const ctrls = options.map((opt) => new FormControl(selected.includes(opt.value)));
-      return new FormArray(ctrls, validators);
+      const controls = options.map((opt) => new FormControl(selected.includes(opt.value)));
+      return new FormArray(controls, validators);
     }
 
     case 'boolean':

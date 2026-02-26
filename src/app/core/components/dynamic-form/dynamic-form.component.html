@@ -1,0 +1,22 @@
+<form
+  [formGroup]="form()"
+  (ngSubmit)="handleSubmit()"
+  [class]="schema().style?.wrapperClass"
+  [style]="schema().style?.styles"
+>
+  @for (field of schema().fields; track field.key) {
+    <app-dynamic-field [field]="field" [control]="form().get(field.key)!" />
+  }
+
+  @if (formErrors().length > 0 && isSubmitted()) {
+    <div class="form-errors">
+      @for (err of formErrors(); track err) {
+        <p class="form-error">{{ err }}</p>
+      }
+    </div>
+  }
+
+  <button mat-raised-button color="primary" type="submit">
+    {{ schema().submitLabel ?? 'Salvar' }}
+  </button>
+</form>

@@ -33,15 +33,13 @@ export interface FormFieldSchema {
   disabled?: boolean;
   validators?: ValidatorFn[];
   style?: FieldStyle;
-  // 'array': tipo e label de cada item
-  itemType?: 'text' | 'number' | 'date';
+  itemType?: 'text' | 'number' | 'date'; // 'array': tipo e label de cada item
   itemLabel?: string;
-  // 'group' | aninhados: sub-campos
-  fields?: FormFieldSchema[];
-  // 'select' | 'checkbox-group': opções
-  options?: string[] | FieldOption[];
-  // Mensagens de erro customizadas por chave de validador
-  errorMessages?: Record<string, string>;
+  fields?: FormFieldSchema[]; // 'group' | aninhados: sub-campos
+  options?: string[] | FieldOption[]; // 'select' | 'checkbox-group': opções
+  errorMessages?: Record<string, string>; // Mensagens de erro customizadas por chave de validador
+  /** Callback chamado a cada mudança de valor deste campo */
+  onValueChange?: (value: any) => void;
 }
 
 export interface FormSchema {
@@ -49,6 +47,5 @@ export interface FormSchema {
   style?: FieldStyle;
   validators?: ValidatorFn[];
   submitLabel?: string;
-  // Mensagens para erros a nível de FormGroup
-  formErrorMessages?: Record<string, string>;
+  formErrorMessages?: Record<string, string>; // Mensagens para erros a nível de FormGroup
 }

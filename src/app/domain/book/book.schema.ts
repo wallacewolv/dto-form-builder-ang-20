@@ -18,13 +18,17 @@ export function bookSchema(): FormSchema {
           required: 'O título é obrigatório.',
           maxlength: 'O título pode ter no máximo 200 caracteres.',
         },
+        onValueChange: (val: string) => console.log('[Book] Título:', val),
       },
       {
         key: 'author',
         type: 'text',
         label: 'Autor',
         required: true,
-        errorMessages: { required: 'O autor é obrigatório.' },
+        errorMessages: {
+          required: 'O autor é obrigatório.',
+        },
+        onValueChange: (val: string) => console.log('[Book] Autor:', val),
       },
       {
         key: 'price',
@@ -37,18 +41,21 @@ export function bookSchema(): FormSchema {
           required: 'O preço é obrigatório.',
           min: 'O preço não pode ser negativo.',
         },
+        onValueChange: (val: number) => console.log('[Book] Preço:', val),
       },
       {
         key: 'publishedDate',
         type: 'date',
         label: 'Data de Publicação',
         defaultValue: today(),
+        onValueChange: (val: string) => console.log('[Book] Data de publicação:', val),
       },
       {
         key: 'available',
         type: 'toggle',
         label: 'Disponível',
         defaultValue: true,
+        onValueChange: (val: boolean) => console.log('[Book] Disponível:', val ? 'Sim' : 'Não'),
       },
       {
         key: 'genres',
@@ -57,6 +64,7 @@ export function bookSchema(): FormSchema {
         itemType: 'text',
         itemLabel: 'Gênero',
         defaultValue: [],
+        onValueChange: (val: string[]) => console.log('[Book] Gêneros:', val),
       },
     ],
   };

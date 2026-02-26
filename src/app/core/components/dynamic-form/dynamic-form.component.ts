@@ -1,82 +1,73 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { startWith } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge, startWith } from 'rxjs';
 
-import { FormSchema } from '../../utils/forms/form-schema.types';
 import { createFormFromSchema, normalizeOptions } from '../../utils/forms/form-from-schema';
+import { FormSchema } from '../../utils/forms/form-schema.types';
 import { DynamicFieldComponent } from './dynamic-field.component';
 
 @Component({
   selector: 'app-dynamic-form',
   standalone: true,
+  templateUrl: './dynamic-form.component.html',
+  styleUrls: ['./dynamic-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, DynamicFieldComponent, MatButtonModule],
-  template: `
-    <form
-      [formGroup]="form()"
-      (ngSubmit)="handleSubmit()"
-      [class]="schema().style?.wrapperClass"
-      [style]="schema().style?.styles"
-    >
-      @for (field of schema().fields; track field.key) {
-        <app-dynamic-field [field]="field" [control]="form().get(field.key)!" />
-      }
-
-      @if (formErrors().length > 0 && isSubmitted()) {
-        <div class="form-errors">
-          @for (err of formErrors(); track err) {
-            <p class="form-error">{{ err }}</p>
-          }
-        </div>
-      }
-
-      <button mat-raised-button color="primary" type="submit">
-        {{ schema().submitLabel ?? 'Salvar' }}
-      </button>
-    </form>
-  `,
-  styleUrls: ['./dynamic-form.component.scss'],
 })
 export class DynamicFormComponent<T = any> {
   schema = input.required<FormSchema>();
   initialData = input<Record<string, any>>({});
+
+  /** Emitido no submit válido com o DTO processado */
   formSubmit = output<T>();
+
+  /** Emitido a cada mudança de qualquer campo com o DTO parcial atual */
+  valueChange = output<Partial<T>>();
 
   private readonly destroyRef = inject(DestroyRef);
   protected readonly isSubmitted = signal(false);
-  private readonly formStatus = signal<string>('VALID');
+  private readonly formVersion = signal(0);
 
   // Reconstrói o FormGroup quando schema ou initialData mudam
   form = computed(() => createFormFromSchema(this.schema(), this.initialData()));
 
+  /** Valor processado do form — atualiza reativamente a cada input */
+  readonly currentValue = computed<Partial<T>>(() => {
+    this.formVersion(); // dependência reativa
+    return this.buildDto(this.form());
+  });
+
   formErrors = computed(() => {
-    this.formStatus(); // dependência reativa
+    this.formVersion();
     const errors = this.form().errors;
     if (!errors) return [];
     return Object.keys(errors).map(
-      (key) => this.schema().formErrorMessages?.[key] ?? `Erro de validação: ${key}`,
+      (key) => this.schema().formErrorMessages?.[key] ?? `Erro: ${key}`,
     );
   });
 
   constructor() {
-    // Assina statusChanges para reatividade zoneless
+    // Assina valueChanges + statusChanges para atualizar formVersion
     effect((onCleanup) => {
       const form = this.form();
-      const sub = form.statusChanges
-        .pipe(startWith(form.status), takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => this.formStatus.set(form.status));
+      const sub = merge(form.valueChanges, form.statusChanges)
+        .pipe(startWith(null), takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.formVersion.update((v) => v + 1);
+          this.valueChange.emit(this.buildDto(form));
+        });
       onCleanup(() => sub.unsubscribe());
     });
   }
@@ -91,7 +82,7 @@ export class DynamicFormComponent<T = any> {
     }
   }
 
-  /** Converte checkbox-group de boolean[] → string[] antes de emitir */
+  /** Converte checkbox-group de boolean[] → string[] */
   private buildDto(form: FormGroup): T {
     const raw: Record<string, any> = form.getRawValue();
 

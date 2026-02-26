@@ -1,0 +1,129 @@
+<div [class]="field().style?.wrapperClass" [style]="field().style?.styles">
+  <!-- ── TEXT / NUMBER / DATE / TEXTAREA ───────────────────── -->
+  @if (isInputField()) {
+    <mat-form-field
+      appearance="outline"
+      [class]="'full-width ' + (field().style?.inputClass ?? '')"
+    >
+      <mat-label>{{ field().label }}</mat-label>
+      @if (field().type === 'textarea') {
+        <textarea
+          matInput
+          [formControl]="asControl()"
+          [placeholder]="field().placeholder ?? ''"
+        ></textarea>
+      } @else {
+        <input
+          matInput
+          [type]="inputType()"
+          [formControl]="asControl()"
+          [placeholder]="field().placeholder ?? ''"
+        />
+      }
+      @if (asControl().invalid && asControl().touched) {
+        <mat-error>{{ firstError() }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Valor reativo exibido abaixo do input -->
+    @if (fieldValue() !== null && fieldValue() !== '') {
+      <span class="field-value-hint"
+        >Valor atual: <strong>{{ fieldValue() }}</strong></span
+      >
+    }
+  }
+
+  <!-- ── SELECT ─────────────────────────────────────────────── -->
+  @if (field().type === 'select') {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ field().label }}</mat-label>
+      <mat-select [formControl]="asControl()">
+        @for (opt of normalizedOptions(); track opt.value) {
+          <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+        }
+      </mat-select>
+      @if (asControl().invalid && asControl().touched) {
+        <mat-error>{{ firstError() }}</mat-error>
+      }
+    </mat-form-field>
+    @if (fieldValue()) {
+      <span class="field-value-hint"
+        >Selecionado: <strong>{{ fieldValue() }}</strong></span
+      >
+    }
+  }
+
+  <!-- ── TOGGLE ─────────────────────────────────────────────── -->
+  @if (field().type === 'toggle') {
+    <div class="toggle-row">
+      <mat-slide-toggle [formControl]="asControl()">{{ field().label }}</mat-slide-toggle>
+      <span class="field-value-hint">{{ fieldValue() ? 'Ativo' : 'Inativo' }}</span>
+    </div>
+  }
+
+  <!-- ── BOOLEAN ────────────────────────────────────────────── -->
+  @if (field().type === 'boolean') {
+    <div class="toggle-row">
+      <mat-checkbox [formControl]="asControl()">{{ field().label }}</mat-checkbox>
+      <span class="field-value-hint">{{ fieldValue() ? 'Marcado' : 'Desmarcado' }}</span>
+    </div>
+  }
+
+  <!-- ── CHECKBOX-GROUP ─────────────────────────────────────── -->
+  @if (field().type === 'checkbox-group') {
+    <div class="field-block">
+      <label class="field-label">{{ field().label }}</label>
+      <div class="checkbox-group">
+        @for (opt of normalizedOptions(); track opt.value; let i = $index) {
+          <mat-checkbox [formControl]="getArrayItem(i)">{{ opt.label }}</mat-checkbox>
+        }
+      </div>
+      @if (selectedCheckboxLabels().length > 0) {
+        <span class="field-value-hint">
+          Selecionados: <strong>{{ selectedCheckboxLabels().join(', ') }}</strong>
+        </span>
+      }
+      @if (arrayInvalid()) {
+        <span class="field-error">{{ firstError() }}</span>
+      }
+    </div>
+  }
+
+  <!-- ── ARRAY ──────────────────────────────────────────────── -->
+  @if (field().type === 'array') {
+    <div class="field-block">
+      <label class="field-label">{{ field().label }}</label>
+      @for (ctrl of arrayControls(); track $index; let i = $index) {
+        <div class="array-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ (field().itemLabel ?? 'Item') + ' ' + (i + 1) }}</mat-label>
+            <input matInput [formControl]="getArrayItem(i)" />
+          </mat-form-field>
+          <button mat-icon-button type="button" (click)="removeItem(i)" aria-label="Remover">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+      @if (arrayValues().length > 0) {
+        <span class="field-value-hint">
+          Itens: <strong>{{ arrayValues().join(', ') }}</strong>
+        </span>
+      }
+      <button mat-stroked-button type="button" (click)="addItem()">
+        <mat-icon>add</mat-icon> Adicionar {{ field().itemLabel ?? 'Item' }}
+      </button>
+    </div>
+  }
+
+  <!-- ── GROUP ──────────────────────────────────────────────── -->
+  @if (field().type === 'group') {
+    <fieldset class="field-group">
+      @if (field().label) {
+        <legend>{{ field().label }}</legend>
+      }
+      @for (sub of field().fields ?? []; track sub.key) {
+        <app-dynamic-field [field]="sub" [control]="getSubControl(sub.key)" />
+      }
+    </fieldset>
+  }
+</div>

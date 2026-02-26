@@ -45,6 +45,7 @@ export function movieSchema(): FormSchema {
           required: 'O título é obrigatório.',
           maxlength: 'O título pode ter no máximo 150 caracteres.',
         },
+        onValueChange: (val: string) => console.log('[Movie] Título:', val),
       },
       {
         key: 'genres',
@@ -52,14 +53,20 @@ export function movieSchema(): FormSchema {
         label: 'Gêneros',
         options: MOVIE_GENRES,
         validators: [atLeastOneGenreValidator],
-        errorMessages: { required: 'Selecione pelo menos um gênero.' },
+        errorMessages: {
+          required: 'Selecione pelo menos um gênero.',
+        },
+        onValueChange: (val: string[]) => console.log('[Movie] Gêneros selecionados:', val),
       },
       {
         key: 'details',
         type: 'textarea',
         label: 'Detalhes',
         required: true,
-        errorMessages: { required: 'Os detalhes são obrigatórios.' },
+        errorMessages: {
+          required: 'Os detalhes são obrigatórios.',
+        },
+        onValueChange: (val: string) => console.log('[Movie] Detalhes:', val),
       },
       {
         key: 'releaseDate',
@@ -67,27 +74,37 @@ export function movieSchema(): FormSchema {
         label: 'Data de Lançamento',
         required: true,
         defaultValue: today(),
-        errorMessages: { required: 'A data de lançamento é obrigatória.' },
+        errorMessages: {
+          required: 'A data de lançamento é obrigatória.',
+        },
+        onValueChange: (val: string) => console.log('[Movie] Data de lançamento:', val),
       },
       {
         key: 'startDate',
         type: 'date',
         label: 'Início do Período',
         required: true,
-        errorMessages: { required: 'A data de início é obrigatória.' },
+        errorMessages: {
+          required: 'A data de início é obrigatória.',
+        },
+        onValueChange: (val: string) => console.log('[Movie] Início do período:', val),
       },
       {
         key: 'endDate',
         type: 'date',
         label: 'Fim do Período',
         required: true,
-        errorMessages: { required: 'A data de fim é obrigatória.' },
+        errorMessages: {
+          required: 'A data de fim é obrigatória.',
+        },
+        onValueChange: (val: string) => console.log('[Movie] Fim do período:', val),
       },
       {
         key: 'isFavorite',
         type: 'toggle',
         label: 'Favorito',
         defaultValue: false,
+        onValueChange: (val: boolean) => console.log('[Movie] Favorito:', val ? 'Sim' : 'Não'),
       },
       {
         key: 'comments',
@@ -96,6 +113,7 @@ export function movieSchema(): FormSchema {
         itemType: 'text',
         itemLabel: 'Comentário',
         defaultValue: [],
+        onValueChange: (val: string[]) => console.log('[Movie] Comentários:', val),
       },
     ],
   };

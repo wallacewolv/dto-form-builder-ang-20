@@ -1,0 +1,10 @@
+<h2>{{ title() }}</h2>
+<app-dynamic-form
+  [schema]="schema"
+  [initialData]="data()"
+  (formSubmit)="onSubmit($event)"
+  (valueChange)="onValueChange($event)"
+/>
+
+<!-- Prévia reativa em tempo real -->
+<pre class="value-preview">{{ preview() }}</pre>
